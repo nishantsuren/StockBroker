@@ -1,0 +1,35 @@
+global:
+  output_dir: "data/articles"
+  state_file: "state/fetch_state.json"
+  log_level: "INFO"
+  log_file: "logs/rss_feed.log"
+
+feeds:
+  - name: "MoneyControl Business"
+    url: "https://www.moneycontrol.com/news/business/"
+    source_type: html
+    frequency_minutes: 15
+    fetch_full_article: true
+    enabled: true
+    fetch_from: "2026-05-29T12:00:00"   # seed start date (only applied on first run when no state exists)
+
+  # - name: "Reuters Top News"
+  #   url: "https://feeds.reuters.com/reuters/topNews"
+  #   frequency_minutes: 15
+  #   fetch_full_article: true
+  #   enabled: false
+  #   # fetch_from: "2024-01-01T00:00:00"
+
+  # - name: "Yahoo Finance"
+  #   url: "https://finance.yahoo.com/news/rssindex"
+  #   frequency_minutes: 30
+  #   fetch_full_article: true
+  #   enabled: false
+  #   # fetch_from: "2024-01-01T00:00:00"
+
+  # - name: "MarketWatch Top Stories"
+  #   url: "https://feeds.marketwatch.com/marketwatch/topstories"
+  #   frequency_minutes: 20
+  #   fetch_full_article: true
+  #   enabled: false
+  #   # fetch_from: "2024-01-01T00:00:00"
