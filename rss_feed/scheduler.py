@@ -4,7 +4,7 @@ from typing import Callable, List, Tuple
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 
-from rss_feed.config import FeedConfig
+from config import FeedConfig
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ def run_scheduler(jobs: List[Tuple[FeedConfig, Callable]]):
         scheduler.add_job(
             job_fn,
             trigger=IntervalTrigger(minutes=feed_cfg.frequency_minutes),
-            id=feed_cfg.name,
+            id=feed_cfg.url,
             name=feed_cfg.name,
             replace_existing=True,
             max_instances=1,    # skip if previous run is still active

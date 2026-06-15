@@ -17,6 +17,7 @@ _converter.unicode_snob = True
 
 
 _ARTICLE_SELECTORS = [
+    {'class_': 'artText'},           # Economic Times
     {'name': 'article'},
     {'class_': 'article-body'},
     {'class_': 'article-content'},
@@ -52,7 +53,13 @@ def fetch_article_content(url: str) -> Optional[str]:
         resp = requests.get(
             url,
             timeout=15,
-            headers={'User-Agent': 'StockBroker/1.0 RSS Reader'},
+            headers={
+                'User-Agent': (
+                    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+                    'AppleWebKit/537.36 (KHTML, like Gecko) '
+                    'Chrome/120.0.0.0 Safari/537.36'
+                )
+            },
         )
         resp.raise_for_status()
     except Exception as exc:

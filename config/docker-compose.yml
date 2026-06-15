@@ -1,0 +1,22 @@
+# bashdocker compose up -d    # start
+# docker compose down     # stop (data preserved)
+# docker compose down -v  # stop + delete all data
+# docker exec -it stockbroker-postgres psql -U stockbroker -d stockbroker
+
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: stockbroker-postgres
+    environment:
+      POSTGRES_USER: stockbroker
+      POSTGRES_PASSWORD: stockbroker_dev
+      POSTGRES_DB: stockbroker
+    ports:
+      - "5432:5432"
+    volumes:
+      - stockbroker_pgdata:/var/lib/postgresql/data
+    restart: no
+
+volumes:
+  stockbroker_pgdata:

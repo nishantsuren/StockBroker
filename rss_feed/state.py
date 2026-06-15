@@ -1,42 +1,38 @@
-import json
-import os
+import logging
 from datetime import datetime, timezone
 from typing import Optional
 
+import db.state as db_state
+
+logger = logging.getLogger(__name__)
+
 
 class FetchState:
-    """Persists the last-fetched datetime per feed URL across restarts."""
+    """
+    Tracks last-fetched timestamps per feed URL and seen article URLs.
+    All state is persisted in the database (feed_state and seen_articles tables).
+    In-memory dicts are loaded at startup and kept in sync on every write.
+    """
 
-    def __init__(self, state_file: str):
-        self.state_file = state_file
-        self._state: dict[str, datetime] = {}
-        self._load()
+    def __init__(self):
+        db_state.create_schema()
+        self._last_fetched: dict[str, datetime] = db_state.load_last_fetched()
+        self._seen_urls: dict[str, datetime] = db_state.load_seen_urls()
+        logger.info(
+            "FetchState loaded: %d feed(s), %d seen article(s)",
+            len(self._last_fetched), len(self._seen_urls),
+        )
 
-    def _load(self):
-        if not os.path.exists(self.state_file):
-            return
-        with open(self.state_file, 'r') as f:
-            content = f.read().strip()
-        if not content:
-            return
-        raw = json.loads(content)
-        self._state = {
-            url: datetime.fromisoformat(dt_str)
-            for url, dt_str in raw.items()
-        }
+    def get_last_fetched(self, feed_url: str) -> Optional[datetime]:
+        return self._last_fetched.get(feed_url)
 
-    def _save(self):
-        os.makedirs(os.path.dirname(self.state_file) or '.', exist_ok=True)
-        with open(self.state_file, 'w') as f:
-            json.dump(
-                {url: dt.isoformat() for url, dt in self._state.items()},
-                f,
-                indent=2,
-            )
+    def update_last_fetched(self, feed_url: str, dt: datetime) -> None:
+        self._last_fetched[feed_url] = dt
+        db_state.upsert_last_fetched(feed_url, dt)
 
-    def get_last_fetched(self, url: str) -> Optional[datetime]:
-        return self._state.get(url)
+    def is_seen(self, article_url: str) -> bool:
+        return article_url in self._seen_urls
 
-    def update_last_fetched(self, url: str, dt: datetime):
-        self._state[url] = dt
-        self._save()
+    def mark_seen(self, article_url: str, pub_dt: datetime) -> None:
+        self._seen_urls[article_url] = pub_dt
+        db_state.upsert_seen_article(article_url, pub_dt)
